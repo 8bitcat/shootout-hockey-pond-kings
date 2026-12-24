@@ -24,10 +24,13 @@ export class StraffVy {
   // straffens egna mått till världen: vi skjuter mot bortre målet, de skjuter mot vårt
   w(x, z) { return this.jag ? [x, z - IS.mal] : [-x, IS.mal - z]; }
   tecken() {
-    const rad = (l, n) => Array.from({ length: Math.max(n, l.length) }, (_, i) => `<i class="${l[i] == null ? '' : l[i] ? 'ja' : 'nej'}">${l[i] == null ? '' : ikon(l[i] ? 'bock' : 'kryss', 16)}</i>`).join(''), S = this.U.serie, nv = S.filter((s) => s.jag).length, nd = S.length - nv;
-    $('#sRad').innerHTML = (this.U.rubrik ? `<b>${this.U.rubrik}</b>` : '') + (nv ? `<span>${this.U.namn ? `<em>${this.U.namn[0]}</em>` : ''}${rad(this.vi, nv)}</span>` : '') + (nd ? `<span class="de">${this.U.namn ? `<em>${this.U.namn[1]}</em>` : ''}${rad(this.de, nd)}</span>` : '') + (this.U.poang ? `<strong id="sPoang">${this.poang}</strong>` : '');
+    // när jag bara står i mål är en räddning det som är bra
+    const far = (v) => (typeof v === 'function' ? v() : v), namn = far(this.U.namn), rubrik = far(this.U.rubrik), bra = (l, v) => (this.U.raddar && l === this.de ? !v : v), rad = (l, n) => Array.from({ length: Math.max(n, l.length) }, (_, i) => `<i class="${l[i] == null ? '' : bra(l, l[i]) ? 'ja' : 'nej'}">${l[i] == null ? '' : ikon(bra(l, l[i]) ? 'bock' : 'kryss', 16)}</i>`).join(''), S = this.U.serie, nv = S.filter((s) => s.jag).length, nd = S.length - nv;
+    $('#sRad').innerHTML = (rubrik ? `<b>${rubrik}</b>` : '') + (nv ? `<span>${namn ? `<em>${namn[0]}</em>` : ''}${rad(this.vi, nv)}</span>` : '') + (nd ? `<span class="de">${namn ? `<em>${namn[1]}</em>` : ''}${rad(this.de, nd)}</span>` : '') + (this.U.poang ? `<strong id="sPoang">${this.poang}</strong>` : '');
   }
-  tips(k) { const e = $('#sTips'); if (e) { e.textContent = k ? t(k) : ''; e.classList.toggle('pa', !!k); } }
+  // språket byttes mitt i
+  hud() { const e = $('.paus small', this.h); if (e) e.textContent = t('paus'); this.tips(this.sistaTips); }
+  tips(k) { this.sistaTips = k; const e = $('#sTips'); if (e) { e.textContent = k ? t(k) : ''; e.classList.toggle('pa', !!k); } }
   nasta() {
     this.nr++; const s = this.U.serie[this.nr]; this.S = null; if (!s || this.U.avgjord?.(this.vi, this.de)) { if (!s && this.U.fler && !this.U.avgjord(this.vi, this.de)) { this.U.serie.push(...this.U.fler()); this.nr--; this.nasta(); return; } this.klart(); return; }
     this.s = s; this.jag = s.jag; for (const f of [this.skytt, this.vakt]) if (f) slang(f); const { troja: A, motTroja: B } = this.U, k = this.U.skyttar[this.vi.length % this.U.skyttar.length];

@@ -25,11 +25,11 @@ export class MatchVy {
     this.g.add(this.ring, this.mal, this.puck); V.hemma = false; V.snomangd = uppl.sno ? 5 : 1; V.scen.fog.near = uppl.sno ? 34 : 80; V.scen.fog.far = uppl.sno ? 120 : 210; this.hud(); this.kameran(0, true); publiken(0.25);
   }
   hud() {
-    const { troja: a, motTroja: b, lagnamn } = this.U, h = this.h = $('#spelyta');
+    const { troja: a, motTroja: b } = this.U, lagnamn = this.U.lagnamn(), mal = this.m.mal, h = this.h = $('#spelyta');
     h.innerHTML = `<button class="lapp paus" data-k="paus" aria-label="${t('paus')}">${ikon('paus', 22)}<small>${t('paus')}</small></button>
-      <div class="rostavla"><span class="lag">${marke(a.marke, a.farg, a.farg2, 26)}<b>${lagnamn[0]}</b></span><i class="siffra" id="mVi">0</i><span class="ur"><b id="mTid">0:30</b><em id="mPer"></em></span><i class="siffra" id="mDe">0</i><span class="lag h"><b>${lagnamn[1]}</b>${marke(b.marke, b.farg, b.farg2, 26)}</span></div>
+      <div class="rostavla"><span class="lag">${marke(a.marke, a.farg, a.farg2, 26)}<b>${lagnamn[0]}</b></span><i class="siffra" id="mVi">${mal[0]}</i><span class="ur"><b id="mTid">0:30</b><em id="mPer"></em></span><i class="siffra" id="mDe">${mal[1]}</i><span class="lag h"><b>${lagnamn[1]}</b>${marke(b.marke, b.farg, b.farg2, 26)}</span></div>
       <div class="spak" id="spak"><i></i></div><button class="hugg dold" id="hugg"><span></span><small></small><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg></button>`;
-    this.eTid = $('#mTid'); this.eSpak = $('#spak'); this.eHugg = $('#hugg'); this.period();
+    this.txt = this.hv = null; this.eTid = $('#mTid'); this.eSpak = $('#spak'); this.eHugg = $('#hugg'); this.period();
     const k = this.eHugg; k.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.huggNer(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) k.addEventListener(n, () => this.huggUpp());
   }
   period() { $('#mPer').innerHTML = [1, 2, 3].slice(0, this.m.perioder).map((i) => `<u class="${i <= this.m.period ? 'pa' : ''}"></u>`).join(''); }
@@ -90,7 +90,7 @@ export class MatchVy {
     else if (h.typ === 'raddning') { spela('raddning'); h.m.hog = h.hog; stro(q.x, 0.6, q.z, 10, { kraft: 3 }); if (!h.m.l && h.sk) { V.jubel = Math.max(V.jubel, 0.45); bubbla(paSkarm(h.m.x, 2.6, h.m.z), t('raddat')); } else if (h.sk) publiken(0.6, 'oj'); }
     else if (h.typ === 'satsar') spela('skar'); else if (h.typ === 'small') { spela('tackling'); skaka(h.p.l ? 0.3 : 0.5); this.frys = 0.09; if (!h.p.l) { kann('HEAVY'); V.jubel = Math.max(V.jubel, 0.4); } stro(h.o.x, 0.7, h.o.z, 18, { kraft: 5, upp: 4, s: 0.16 }); }
     else if (h.typ === 'studs') spela('sarglatt', 0.6); else if (h.typ === 'petad') spela('puck', 0.7); else if (h.typ === 'utvisning') { spela('visselpipa'); skylt(t(h.p.l ? 'overtag' : 'utvisad'), h.p.l ? 'liten' : 'liten rod', 1300); }
-    else if (h.typ === 'signal') { spela('lur'); if (h.period < m.perioder) skylt(t('periodSlut', h.period), 'liten', 1100); else skylt(t(m.mal[0] > m.mal[1] ? 'vinst' : m.mal[0] < m.mal[1] ? 'slutsignal' : 'lika'), m.mal[0] > m.mal[1] ? '' : 'liten', 1400); if (h.period >= m.perioder && m.mal[0] > m.mal[1]) this.fira(); }
+    else if (h.typ === 'signal') { spela('lur'); if (h.period < m.perioder) skylt(t('periodSlut', h.period), 'liten', 1100); else skylt(t(this.U.guidad && m.mal[0] <= m.mal[1] ? 'bra' : m.mal[0] > m.mal[1] ? 'vinst' : m.mal[0] < m.mal[1] ? 'slutsignal' : 'lika'), m.mal[0] > m.mal[1] || this.U.guidad ? '' : 'liten', 1400); if (h.period >= m.perioder && (this.U.guidad || m.mal[0] > m.mal[1])) this.fira(); }
     else if (h.typ === 'mal') this.gjordeMal(h);
   }
   fira() { V.jubel = 1.5; publiken(1, 'jubel'); konfetti(0, this.m.jag.z - 4, [this.U.troja.farg, this.U.troja.farg2, 'senap']); }

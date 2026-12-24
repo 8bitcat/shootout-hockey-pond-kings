@@ -40,7 +40,7 @@ let bredd = innerWidth, hojd = innerHeight; addEventListener('resize', () => { i
 narLedigt(() => G.lage === 'hem' && !G.guidar());
 let fragat = false;
 G.efterHem = (vann) => {
-  if (G.guidar()) return; if (Butik.kanskeErbjud(vann)) { visaRuta('vaskan', 2, Butik.vaskan); return; }
+  if (G.guidar()) return; if (Butik.kanskeErbjud(vann === 'match')) { visaRuta('vaskan', 2, Butik.vaskan); return; }
   if (vann && !fragat && N.skaFraga() && s.matcher >= 3) { fragat = true; visaRuta('notis', 2, () => ({ typ: 'ruta', rubrik: t('notisRub'), stang: false, kropp: `<div class="stor">${bild(`vakt.${G.K.dagensMalvakt()}.`, 'hel')}</div><p class="mitt">${t('notisText')}</p>`, fot: knapp('notisJa', t('paminn'), { ik: 'notis', klass: 'gron stor' }) + knapp('notisNej', t('intenu'), { klass: 'lugn' }) })); } else if (vann && s.matcher > 5 && !oppen) gladStund('vinst', s.sett.dagar);
 };
 gor({ notisJa: () => { stang(); N.svara(true); }, notisNej: () => { stang(); N.svara(false); }, guideHoppa: () => Guide.hoppa(), guidekor: () => Guide.kor() });
@@ -56,7 +56,7 @@ function takt(nu) {
 // ---------- start ----------
 Butik.starta(); const borta = G.K.borta(); G.spara(); mat8('start', STATS_APP, { version: VERSION, befintlig: false }); $('#gHoppa span').textContent = t('hoppaOver'); Hem.nollRakna();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { G.spara(); if (G.vy) Sidor.pausa(); } else { forra = performance.now(); const n = G.K.borta(); if (n && G.lage === 'hem') Hem.rita(); } });
-if (!await Guide.borja()) { Hem.hemma(); if (borta > 0) { const f = borta; setTimeout(() => lapp(t('bortaFick', tal(f)), 'mynt', 'gron'), 700); } if (G.K.gavaKlar()) visaRuta('gava', 2, () => { document.querySelector('[data-k="gava"]')?.click(); return null; }); }
+if (!await Guide.borja()) { Hem.hemma(); if (borta >= 10) { const f = borta; setTimeout(() => lapp(t('bortaFick', tal(f)), 'mynt', 'gron'), 700); } if (G.K.gavaKlar()) visaRuta('gava', 2, () => { document.querySelector('[data-k="gava"]')?.click(); return null; }); }
 $('#tona').classList.remove('pa'); requestAnimationFrame(takt);
 N.starta(() => ({ byggen: S().bygger.map((b) => ({ slut: b.slut, namn: heter(b.k) })), malvakt: G.K.oppet('dagens') ? t('vakt.' + G.K.dagensMalvakt(dagNr() + 1)) : '', niva: S().niva, svit: S().gava.svit, lag: { farg: S().trojan.farg, farg2: S().trojan.farg2, monster: S().trojan.monster, marke: S().trojan.marke } })); Vansida.hamtaVanner();
 hallUppdaterad(); try { tillagg('SplashScreen')?.hide(); } catch { /* webben */ }
