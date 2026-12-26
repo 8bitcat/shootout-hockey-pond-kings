@@ -56,8 +56,8 @@ function takt(nu) {
 // ---------- start ----------
 Butik.starta(); const borta = G.K.borta(); G.spara(); mat8('start', STATS_APP, { version: VERSION, befintlig: false }); $('#gHoppa span').textContent = t('hoppaOver'); Hem.nollRakna();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { G.spara(); if (G.vy) Sidor.pausa(); } else { forra = performance.now(); const n = G.K.borta(); if (n && G.lage === 'hem') Hem.rita(); } });
-if (!await Guide.borja()) { Hem.hemma(); if (borta >= 10) { const f = borta; setTimeout(() => lapp(t('bortaFick', tal(f)), 'mynt', 'gron'), 700); } if (G.K.gavaKlar()) visaRuta('gava', 2, () => { document.querySelector('[data-k="gava"]')?.click(); return null; }); }
+if (!await Guide.borja()) { Hem.hemma(); if (borta >= 10) { const f = borta; setTimeout(() => lapp(t('bortaFick', tal(f)), 'mynt', 'gron'), 700); } if (S().lan === 2 && G.farSalja()) { S().lan = 3; G.spara(); visaRuta('lanet', 1, () => Butik.lanet(S().lanMynt)); } if (G.K.gavaKlar()) visaRuta('gava', 2, () => { document.querySelector('[data-k="gava"]')?.click(); return null; }); }
 $('#tona').classList.remove('pa'); requestAnimationFrame(takt);
-N.starta(() => ({ byggen: S().bygger.map((b) => ({ slut: b.slut, namn: heter(b.k) })), malvakt: G.K.oppet('dagens') ? t('vakt.' + G.K.dagensMalvakt(dagNr() + 1)) : '', niva: S().niva, svit: S().gava.svit, lag: { farg: S().trojan.farg, farg2: S().trojan.farg2, monster: S().trojan.monster, marke: S().trojan.marke } })); Vansida.hamtaVanner();
+N.starta(() => ({ byggen: S().bygger.map((b) => ({ slut: b.slut, namn: heter(b.k) })), malvakt: G.K.oppet('dagens') ? t('vakt.' + G.K.dagensMalvakt(dagNr() + 1)) : '', niva: S().niva, svit: S().gava.svit, lag: { farg: S().trojan.farg, farg2: S().trojan.farg2, monster: S().trojan.monster, marke: S().trojan.marke } })); if (hamta('kod')) Vansida.hamtaVanner();
 hallUppdaterad(); try { tillagg('SplashScreen')?.hide(); } catch { /* webben */ }
 if (ADRESS.has('prov')) Object.assign(window, { G, S, B, Hem, Sidor, Flode, Butik, Guide, Varld, N, Ljud, Vansida, visaRuta, stang, tomKon, oppnad: () => oppen?.id }); window.klar = 1; void SPR; void ikon;

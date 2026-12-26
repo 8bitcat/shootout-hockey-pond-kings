@@ -36,8 +36,8 @@ export const koLangd = () => ko.length, tomKon = () => { ko.length = 0; };
 gor({ stang: () => stang() });
 
 // ---------- skyltar, lappar och flygande mynt ----------
-export function skylt(text, klass = '', ms = 1200) { const h = $('#skyltar'); h.innerHTML = ''; const e = dom(`<div class="storskylt ${klass}"><span>${text}</span></div>`); h.append(e); setTimeout(() => e.classList.add('ut'), ms); setTimeout(() => e.remove(), ms + 260); }
-export function bubbla(q, text) { const e = dom(`<b class="bubbla" style="left:${Math.max(40, Math.min(innerWidth - 40, q.x))}px;top:${Math.max(110, q.y)}px">${text}</b>`); $('#skyltar').append(e); setTimeout(() => e.remove(), 1100); }
+export function skylt(text, klass = '', ms = 1200) { const h = $('#skyltar'); h.innerHTML = ''; const e = dom(`<div class="storskylt ${klass}"><span>${text}</span></div>`); h.append(e); const q = e.firstChild, st = parseFloat(getComputedStyle(q).fontSize), plats = innerWidth * 0.88; if (q.scrollWidth > plats) { const ny = st * plats / q.scrollWidth * 0.97; q.style.fontSize = Math.max(25, ny) + 'px'; if (ny < 25) e.classList.add('bryt'); } const B = document.body.classList; B.add('skyltar'); setTimeout(() => e.classList.add('ut'), ms); setTimeout(() => { e.remove(); if (!$('.storskylt')) B.remove('skyltar'); }, ms + 260); }
+export function bubbla(q, text) { for (const o of $$('.bubbla')) if (o.textContent === text) o.style.display = 'none'; const e = dom(`<b class="bubbla" style="left:${Math.max(40, Math.min(innerWidth - 40, q.x))}px;top:${Math.max(110, q.y)}px">${text}</b>`); $('#skyltar').append(e); setTimeout(() => e.remove(), 1100); }
 let sistRad = ''; const rader = [];
 export function lapp(text, ik = 'info', klass = '') { if (sistRad === text && rader.length) return; rader.push([text, ik, klass]); if (rader.length === 1) nastaLapp(); }
 function nastaLapp() { const r = rader[0]; if (!r) return; sistRad = r[0]; const e = dom(`<div class="lappen ${r[2]}">${ikon(r[1], 26)}<span>${r[0]}</span></div>`); $('#lappar').append(e); setTimeout(() => e.classList.add('ut'), 2300); setTimeout(() => { e.remove(); rader.shift(); sistRad = ''; nastaLapp(); }, 2520); }

@@ -59,18 +59,22 @@ const VARVA = [
 ];
 export const START = { hugge: 'bjornen', nick: 'raket', dolly: 'ogat' };        // skogshuggaren, tonåringen och bagaren. Brevis står i mål
 export const SPELARE = Object.fromEntries(VARVA.map(([k, r, g], i) => [k, { r, g, nr: 10 + i * 3, steg: 1, max: 1, v: 0.9 }]));
+// fjällsjön, den andra rinken: öppnar efter första säsongen. r = steget i säsongen, sedan ett nytt köp var femte steg
+export const FJALL = { koja: { r: 0, tid: 600 }, kata: { r: 1, tid: 600 }, bastu: { r: 2, tid: 1800 }, torn: { r: 3, tid: 1800 }, lift: { r: 4, tid: 1800 } };
+export const FJALLTOPP = 5, FJALLSTEG = 5;
 export const ALLT = { ...RINKEN, ...TRANING, ...SPELARE };
-export const slag = (k) => (RINKEN[k] ? 'rink' : TRANING[k] ? 'traning' : 'spelare');
+export const slag = (k) => (RINKEN[k] || FJALL[k] ? 'rink' : TRANING[k] ? 'traning' : 'spelare');
 export const BORJAR = { fart: 1, skott: 1, pass: 1, malis: 1, kropp: 1, straff: 1 };
 
 export const SISTA = 40;
-export const kravs = (k, n) => ALLT[k].r + (n - 1 - (BORJAR[k] || 0)) * ALLT[k].steg;
+export const kravs = (k, n) => FJALL[k] ? FJALL[k].r + (n - 1) * FJALLSTEG : ALLT[k].r + (n - 1 - (BORJAR[k] || 0)) * ALLT[k].steg;
 export const HYLLA = Array.from({ length: SISTA + 1 }, () => []);
 export const TOPP = {};
 for (const k in ALLT) {
   TOPP[k] = BORJAR[k] || 0;
   while (TOPP[k] < ALLT[k].max && kravs(k, TOPP[k] + 1) < SISTA) { TOPP[k]++; HYLLA[kravs(k, TOPP[k])].push(k); }
 }
+for (const k in FJALL) TOPP[k] = FJALLTOPP;
 const VIKT = HYLLA.map((l) => l.reduce((s, k) => s + ALLT[k].v, 0) || 1);
 
 // ---------- publiken, poängen och priserna ----------
@@ -83,17 +87,30 @@ export const POANG = { vinst: 3, straffvinst: 2, straffforlust: 1, forlust: 1 };
 export const poangVid = (n) => Math.round(matcherVid(n) * 1.9);
 export const BETALT = { vinst: 1, forlust: 0.4, mal: 0.04, maxmal: 5 };   // mynt per supporter, och per eget mål
 export const extraVid = (n) => Math.min(1.55, 0.98 + n * 0.035); // gåvor, uppdrag, kiosken och dagens straffar ovanpå matcherna, mätt av balansagenten
-export const publikAv = (k, n) => { const r = kravs(k, n); return (publikVid(r + 1) - publikVid(r)) * ANDEL_KOP * ALLT[k].v / VIKT[r]; };
+export const publikAv = (k, n) => { if (FJALL[k]) return publikVid(SISTA) * 0.022; const r = kravs(k, n); return (publikVid(r + 1) - publikVid(r)) * ANDEL_KOP * ALLT[k].v / VIKT[r]; };
 export const publikAvMatch = (n, p) => (publikVid(n + 1) - publikVid(n)) * (1 - ANDEL_KOP) * p / poangVid(Math.min(n, SISTA - 1));
 export function jamnt(x) { if (x < 100) return Math.round(x / 5) * 5; const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; }
-export function pris(k, n) { if (k === 'bank' && n === 1) return 75; if (k === 'fart' && n === 2) return 90; const r = kravs(k, n); return jamnt(publikVid(r) * matcherVid(r) * extraVid(r) * ALLT[k].v / VIKT[r]); }
+export function pris(k, n) { if (FJALL[k]) return jamnt(publikVid(SISTA) * (3.1 + 0.07 * kravs(k, n))); if (k === 'bank' && n === 1) return 75; if (k === 'fart' && n === 2) return 90; const r = kravs(k, n); return jamnt(publikVid(r) * matcherVid(r) * extraVid(r) * ALLT[k].v / VIKT[r]); }
 
 // ---------- serierna och det som öppnar ----------
 export const SERIER = [{ k: 'dammen', n: 1 }, { k: 'byn', n: 7 }, { k: 'dalen', n: 16 }, { k: 'kusten', n: 24 }, { k: 'riks', n: 31 }, { k: 'vinter', n: 37 }];
-export const OPPNAR = { uppdrag: 2, dagens: 5, vanner: 5, laget: 6, tackling: 8, duell: 9, pokal: 10, meny: 11, troja: 12, snofall: 16, sjalvmal: 17, uppstall: 18, utvisning: 19, spola: 20, fest: 22 };
+export const OPPNAR = { uppdrag: 2, vanner: 1, dagens: 5, laget: 6, tackling: 8, duell: 9, pokal: 10, meny: 11, troja: 12, snofall: 16, sjalvmal: 17, bana: 13, gast: 15, uppstall: 18, utvisning: 19, spola: 20, fest: 22 };
+
+// ---------- säsongerna ----------
+// På klubbnivå 40 samlas matchpoängen till säsongens pokal. Nästa säsong har starkare lag, en ny pokal och en ny tröja
+export const SASONG = { forsta: 60, poang: 120, steg: 6, starkare: 0.04, tak: 0.24, puckar: 30 };   // steg = poäng per steg på fjällsjön
+export const SASONGMONSTER = ['istapp', 'guld', 'natt'];   // går bara att vinna, ett per säsong
+
+// ---------- gästlaget varje månad och veckans straffbana ----------
+// regeln: dubbel = varje mål räknas dubbelt, storm = snöstorm, halt = hal is, resten är lagets egenskaper mot vårt
+export const GASTER = { tomtar: { dubbel: 1 }, snogubbar: { storm: 1, fart: 0.95 }, pingviner: { halt: 1 }, renar: { fart: 1.18, kropp: 0.6 }, pension: { pass: 2, skott: 1.1, fart: 0.88 }, troll: { kropp: 1.9, skott: 1.15, fart: 0.88 } };
+export const GASTMANAD = ['snogubbar', 'pingviner', 'renar', 'pension', 'troll', 'renar', 'pingviner', 'pension', 'renar', 'troll', 'snogubbar', 'tomtar'];
+export const GASTPUCKAR = 10;
+export const BANOR = ['burkar', 'tva', 'smalt'];           // burkar på ribban, två målvakter, ett smalt mål
+export const BANA = { skott: 5, puckar: 5, lon: 1.2, burk: 200, smal: 0.55, burkar: [-1.45, -0.72, 0, 0.72, 1.45] };
 
 // ---------- väntan och hoppen ----------
-export const byggtid = (k, n) => { const B = RINKEN[k]; if (!B) return 0; return n === 1 ? B.tid : B.tid > 2700 && n < 4 ? 600 : 60; };
+export const byggtid = (k, n) => { if (FJALL[k]) return n === 1 ? FJALL[k].tid : 60; const B = RINKEN[k]; if (!B) return 0; return n === 1 ? B.tid : B.tid > 2700 && n < 4 ? 600 : 60; };
 export const HOPP = [[60, 2], [600, 6], [2700, 15], [7200, 29], [21600, 62]];
 export function hoppPris(s) { if (s <= 3) return 0; let i = HOPP.findIndex(([t]) => s <= t); if (i < 0) i = HOPP.length - 1; if (!i) return HOPP[0][1]; const [t0, p0] = HOPP[i - 1], [t1, p1] = HOPP[i]; return Math.ceil(p0 + (p1 - p0) * Math.min(1, (s - t0) / (t1 - t0))); }
 
@@ -121,6 +138,7 @@ export const DAGENSLON = { bas: 0.4, mal: 0.16 };
 export const SPOLA = { lon: 0.7, sek: 40 };                 // köra Berta själv, en gång om dagen
 export const SJALVMAL = { lon: 0.12, skott: 8 };            // per räddning i målvaktsträningen, en gång om dagen
 export const FEST = { matcher: 3, lon: 1.5, puckar: 6 };    // Vinterfesten, en gång i veckan
+export const DAGENS_DUBBEL = 2;                            // så många matcher om dagen ger dubbla poäng
 export const POKAL = { mal: 40, puckar: 5 };                // veckopokalen: mål tillsammans
 
 // ---------- uppställningarna ----------

@@ -13,8 +13,8 @@ export const PLATS = [[0, 3.4], [-4, 6.6], [4, 6.6]];               // platserna
 
 export class Match {
   // vi/de: {fart, skott, pass, kropp, malis, folk:[{k, g}], uppst}
-  constructor({ vi, de, rand = Math.random, perioder = MATCH.perioder, sek = MATCH.sek, sarg = true, tackling = true, utvisning = false, sno = false, auto = false, lugn = false }) {
-    Object.assign(this, { lag: [vi, de], rand, perioder, sek, sarg, tackling, utvisning, sno, auto, lugn });
+  constructor({ vi, de, rand = Math.random, perioder = MATCH.perioder, sek = MATCH.sek, sarg = true, tackling = true, utvisning = false, sno = false, auto = false, lugn = false, dubbel = false, halt = false }) {
+    Object.assign(this, { lag: [vi, de], rand, perioder, sek, sarg, tackling, utvisning, sno, auto, lugn, dubbel, halt });
     this.mal = [0, 0]; this.period = 1; this.kvar = sek; this.tid = 0; this.lage = 'tekning'; this.t = MATCH.tekning; this.h = [];
     this.stat = { pass: 0, raddat: 0, tackling: 0, skott: [0, 0], stolpe: 0 };
     this.folk = [];
@@ -124,7 +124,7 @@ export class Match {
     if (p.ned > 0) { p.ned -= dt; p.vx *= 1 - 3 * dt; p.vz *= 1 - 3 * dt; p.x += p.vx * dt; p.z += p.vz * dt; this.kant(p); return; }
     if (p.dash > 0) { p.dash -= dt; p.x += p.vx * dt; p.z += p.vz * dt; this.kant(p); this.traff(p); return; }
     if (p === this.jag && !this.auto) { p.mx = this.spak.x; p.mz = this.spak.z; } else this.tanker(p, dt);
-    const har = this.puck.agare === p, L = this.lag[p.l], m = min(1, hypot(p.mx, p.mz)), gas = AK.gas * G.gas(p.g);
+    const har = this.puck.agare === p, L = this.lag[p.l], m = min(1, hypot(p.mx, p.mz)), gas = AK.gas * G.gas(p.g) * (this.halt ? 0.42 : 1);
     const topp = AK.fart * (0.8 + 0.2 * L.fart) * G.fart(p.g) * (har ? AK.puckfart : 1) * (this.sno ? AK.snofall : 1) * (p.l && this.lugn ? 0.8 : 1);
     const ox = p.mx * topp - p.vx, oz = p.mz * topp - p.vz, d = hypot(ox, oz), s = min(d, gas * dt * (m > 0.05 ? 1 : 0.35));
     if (d > 0.001) { p.vx += ox / d * s; p.vz += oz / d * s; }
@@ -214,7 +214,7 @@ export class Match {
     if (this.rand() < 0.42) { m.haller = 0.7; q.vx = q.vz = 0; q.fri = 0.7; } else { q.vz = -s * (4 + this.rand() * 5); q.vx = sign(sida || 1) * (3 + this.rand() * 6); }
   }
   gorMal(m) {
-    const l = 1 - m.l, q = this.puck; this.mal[l]++; this.maletAv = l; this.skytt = q.fran?.l === l ? q.fran : q.sist?.l === l ? q.sist : this.iSpel(l)[0];
+    const l = 1 - m.l, q = this.puck; this.mal[l] += this.dubbel ? 2 : 1; this.maletAv = l; this.skytt = q.fran?.l === l ? q.fran : q.sist?.l === l ? q.sist : this.iSpel(l)[0];
     this.lage = 'mal'; this.t = MATCH.malpaus; q.agare = null; q.skott = 0; q.vx *= 0.25; q.vz *= 0.25; this.sag('mal', { l, p: this.skytt });
   }
 

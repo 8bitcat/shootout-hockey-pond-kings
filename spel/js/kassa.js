@@ -16,7 +16,7 @@ export const pris = (k) => PRIS.get(k)?.text || (butiken() ? '…' : VAROR[k].do
 const belopp = (k) => PRIS.get(k)?.belopp || VAROR[k].kr, valuta = (k) => PRIS.get(k)?.valuta || 'SEK';
 // hur mycket mer man får per krona i den stora lådan, och hur mycket man sparar på Hela klubben, räknat på App Stores egna priser
 export const merILadan = () => Math.max(0, Math.floor((250 / belopp('lada')) / (40 / belopp('pase')) * 100 - 100));
-export const klubbenSparar = () => Math.max(0, Math.floor(100 - belopp('klubben') / (belopp('berta') + belopp('crew') + belopp('tryck') + belopp('lada') * 0.8) * 100));
+export const klubbenSparar = () => Math.max(0, Math.floor(100 - belopp('klubben') / (['berta', 'crew', 'tryck'].filter((k) => !bok.ager(k)).reduce((s, k) => s + belopp(k), 0) + belopp('lada') * 0.8) * 100));   // bara det som inte redan är köpt
 
 // vad ett antal puckar är värt i pengar, räknat på puckpåsens pris i App Store. Tomt tills priset är känt
 export function motsvarar(n) { const p = PRIS.get('pase'); if (!n || (butiken() && !p)) return ''; const v = (p ? p.belopp : 0.99) / 40 * n; try { return '≈ ' + new Intl.NumberFormat(SPR, { style: 'currency', currency: p?.valuta || 'USD', maximumFractionDigits: v >= 100 ? 0 : undefined }).format(v); } catch { return ''; } }
